@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="section-title">
+  <h2 style="margin:0">Мои доставки</h2>
+</div>
+
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr><th>№</th><th>Адрес</th><th>Интервал</th><th>Состав</th><th>Статус</th><th></th></tr>
+    </thead>
+    <tbody>
+    {% for o in orders %}
+      <tr>
+        <td><code>{{ o.number }}</code></td>
+        <td>{{ o.address or '—' }}</td>
+        <td>{{ o.delivery_interval or '—' }}</td>
+        <td>
+          {% for it in o.items %}
+            {{ it.variant.product.name }} <strong style="color:var(--gold)">×{{ it.quantity }}</strong><br>
+          {% endfor %}
+        </td>
+        <td><span class="badge badge-{{ o.status }}">{{ STATUS_LABELS[o.status] }}</span></td>
+        <td>
+          {% if o.status == 'ready' %}
+          <form method="post" action="{{ url_for('courier.deliver', oid=o.id) }}">
+            <button class="btn btn-primary btn-sm">✓ Доставлено</button>
+          </form>
+          {% endif %}
+        </td>
+      </tr>
+    {% else %}
+      <tr><td colspan="6">
+        <div class="empty-state" style="padding:48px 0">
+          <div class="icon">✦</div>
+          <h3>Нет назначенных доставок</h3>
+          <p>Здесь появятся заказы, которые вам назначит менеджер</p>
+        </div>
+      </td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="section-title">
+  <h2 style="margin:0">Отчёт по продажам</h2>
+</div>
+
+<form method="get" class="form-row">
+  <div><label>Начало периода</label><input type="date" name="start" value="{{ start }}"></div>
+  <div><label>Конец периода</label><input type="date" name="end" value="{{ end }}"></div>
+  <div><button class="btn btn-primary" style="width:100%">Показать</button></div>
+  <div>
+    <a class="btn btn-outline" style="width:100%"
+       href="{{ url_for('reports.export', start=start, end=end) }}">⬇ Экспорт CSV</a>
+  </div>
+</form>
+
+{% if data %}
+<div class="metrics">
+  <div class="metric">
+    <div class="metric-label">Заказов</div>
+    <div class="metric-value">{{ data.count }}</div>
+  </div>
+  <div class="metric">
+    <div class="metric-label">Выручка</div>
+    <div class="metric-value">{{ '%.0f'|format(data.revenue) }} ₽</div>
+  </div>
+  <div class="metric">
+    <div class="metric-label">Скидки</div>
+    <div class="metric-value">{{ '%.0f'|format(data.discount) }} ₽</div>
+  </div>
+  <div class="metric">
+    <div class="metric-label">Доставка</div>
+    <div class="metric-value">{{ '%.0f'|format(data.delivery) }} ₽</div>
+  </div>
+</div>
+
+<h3 style="margin-bottom:20px">Топ-5 товарных позиций</h3>
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr><th>Товарная позиция</th><th>Количество продаж</th></tr>
+    </thead>
+    <tbody>
+    {% for name, qty in data.top5 %}
+      <tr>
+        <td style="font-family:'Cormorant Garamond',serif;font-size:16px;letter-spacing:0.02em">{{ name }}</td>
+        <td><span class="badge badge-accent" style="font-size:12px;padding:6px 14px">{{ qty }}</span></td>
+      </tr>
+    {% else %}
+      <tr><td colspan="2" class="text-muted" style="text-align:center;padding:40px;letter-spacing:0.1em;text-transform:uppercase;font-size:11px">Нет данных за период</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+{% endblock %}

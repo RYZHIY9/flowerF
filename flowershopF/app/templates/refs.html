@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="section-title">
+  <h2 style="margin:0">Справочники</h2>
+</div>
+
+<div class="refs-grid">
+  <div class="refs-section">
+    <h5>Скидки</h5>
+    <div class="table-wrap" style="margin-bottom:14px">
+      <table>
+        <thead><tr><th>Порог суммы</th><th>Размер, %</th><th></th></tr></thead>
+        <tbody>
+        {% for d in discounts %}
+          <tr>
+            <td>{{ '%.2f'|format(d.threshold) }} ₽</td>
+            <td><strong style="color:var(--gold);font-family:'Cormorant Garamond',serif;font-size:17px">{{ d.percent }}%</strong></td>
+            <td style="width:50px">
+              <form method="post" action="{{ url_for('admin.discount_delete', did=d.id) }}">
+                <button class="btn btn-icon btn-ghost" title="Удалить">✕</button>
+              </form>
+            </td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <form method="post" action="{{ url_for('admin.discount_add') }}" class="inline-form">
+      <input name="threshold" type="number" step="0.01" placeholder="Порог" required>
+      <input name="percent" type="number" step="0.01" placeholder="%" required>
+      <button class="btn btn-primary btn-sm">Добавить</button>
+    </form>
+  </div>
+
+  <div class="refs-section">
+    <h5>Правила доставки</h5>
+    <div class="table-wrap" style="margin-bottom:14px">
+      <table>
+        <thead><tr><th>Зона</th><th>Стоимость</th><th>Бесплатно от</th><th></th></tr></thead>
+        <tbody>
+        {% for r in delivery_rules %}
+          <tr>
+            <td>{{ r.zone }}</td>
+            <td>{{ r.cost }} ₽</td>
+            <td>{{ r.free_threshold if r.free_threshold else '—' }}</td>
+            <td style="width:50px">
+              <form method="post" action="{{ url_for('admin.delivery_delete', rid=r.id) }}">
+                <button class="btn btn-icon btn-ghost" title="Удалить">✕</button>
+              </form>
+            </td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <form method="post" action="{{ url_for('admin.delivery_add') }}" class="inline-form inline-form-4">
+      <input name="zone" placeholder="Зона" required>
+      <input name="cost" type="number" step="0.01" placeholder="Стоимость" required>
+      <input name="free_threshold" type="number" step="0.01" placeholder="Бесплатно от">
+      <button class="btn btn-primary btn-sm">Добавить</button>
+    </form>
+  </div>
+</div>
+
+<div class="refs-section">
+  <h5>Салоны</h5>
+  <div class="table-wrap" style="margin-bottom:14px">
+    <table>
+      <thead><tr><th>Название</th><th>Адрес</th><th></th></tr></thead>
+      <tbody>
+      {% for s in salons %}
+        <tr>
+          <td style="font-family:'Cormorant Garamond',serif;font-size:16px;letter-spacing:0.02em">{{ s.name }}</td>
+          <td>{{ s.address }}</td>
+          <td style="width:50px">
+            <form method="post" action="{{ url_for('admin.salon_delete', sid=s.id) }}">
+              <button class="btn btn-icon btn-ghost" title="Удалить">✕</button>
+            </form>
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <form method="post" action="{{ url_for('admin.salon_add') }}" class="inline-form">
+    <input name="name" placeholder="Название" required>
+    <input name="address" placeholder="Адрес">
+    <button class="btn btn-primary btn-sm">Добавить</button>
+  </form>
+</div>
+{% endblock %}

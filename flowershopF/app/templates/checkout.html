@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block content %}
+<h2 style="margin-bottom:32px">Оформление заказа</h2>
+
+<form method="post" style="max-width:680px">
+  {% if is_staff %}
+  <div class="form-group">
+    <label>Клиент</label>
+    <select name="client_id">
+      <option value="{{ current_user.id }}">Я — {{ current_user.full_name }}</option>
+      {% for u in clients %}
+        <option value="{{ u.id }}" {{ 'selected' if selected_client_id == u.id }}>{{ u.full_name }} ({{ u.login }})</option>
+      {% endfor %}
+    </select>
+  </div>
+  {% endif %}
+
+  <div class="form-group">
+    <label>ФИО клиента</label>
+    <input name="client_name" value="{{ default_name }}" required>
+  </div>
+
+  <div class="form-group">
+    <label>Способ получения</label>
+    <select name="delivery_type" onchange="toggleDelivery()">
+      <option value="pickup" {{ 'selected' if delivery_type == 'pickup' }}>Самовывоз</option>
+      <option value="courier" {{ 'selected' if delivery_type == 'courier' }}>Курьер</option>
+    </select>
+  </div>
+
+  <div id="pickupBlock" class="form-group {{ 'hidden' if delivery_type != 'pickup' }}">
+    <label>Салон самовывоза</label>
+    <select name="salon_id">
+      {% for s in salons %}
+        <option value="{{ s.id }}">{{ s.name }} — {{ s.address }}</option>
+      {% endfor %}
+    </select>
+  </div>
+
+  <div id="courierBlock" class="{{ 'hidden' if delivery_type != 'courier' }}">
+    <div class="form-group">
+      <label>Адрес доставки</label>
+      <input name="address" placeholder="ул. Примерная, 1, кв. 2">
+    </div>
+    <div class="form-group">
+      <label>Интервал времени</label>
+      <input name="delivery_interval" placeholder="10:00–12:00">
+    </div>
+    <div class="form-group">
+      <label>Курьер</label>
+      <select name="courier_id">
+        <option value="">Не назначен</option>
+        {% for c in couriers %}
+          <option value="{{ c.id }}">{{ c.full_name }} ({{ c.login }})</option>
+        {% endfor %}
+      </select>
+    </div>
+  </div>
+
+  <div class="summary">
+    <div class="summary-row"><span>Подытог</span><span>{{ '%.2f'|format(subtotal) }} ₽</span></div>
+    {% if discount %}
+    <div class="summary-row discount">
+      <span>Скидка ({{ discount.percent }}%)</span>
+      <span>−{{ '%.2f'|format(discount_sum) }} ₽</span>
+    </div>
+    {% endif %}
+    <div class="summary-row"><span>Доставка</span><span>{{ '%.2f'|format(delivery_cost) }} ₽</span></div>
+    <div class="summary-total"><span>К оплате</span><span>{{ '%.2f'|format(total) }} ₽</span></div>
+  </div>
+
+  <div style="display:flex;gap:12px;flex-wrap:wrap">
+    <button class="btn btn-primary">Подтвердить заказ</button>
+    <a href="{{ url_for('cart.view') }}" class="btn btn-outline">Назад в корзину</a>
+  </div>
+</form>
+
+<script>
+function toggleDelivery() {
+  const t = document.querySelector('[name=delivery_type]').value;
+  document.getElementById('pickupBlock').classList.toggle('hidden', t !== 'pickup');
+  document.getElementById('courierBlock').classList.toggle('hidden', t !== 'courier');
+}
+</script>
+{% endblock %}

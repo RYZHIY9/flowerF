@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block content %}
+<a href="{{ url_for('orders.list') }}" class="btn btn-ghost btn-sm" style="margin-bottom:24px">← К списку</a>
+
+<div class="section-title">
+  <h2 style="margin:0">Заказ <code>{{ order.number }}</code></h2>
+  <span class="badge badge-{{ order.status }}" style="font-size:11px;padding:6px 14px">{{ STATUS_LABELS[order.status] }}</span>
+</div>
+
+<div class="product-detail" style="margin-bottom:32px">
+  <div class="card card-pad">
+    <h5>Информация</h5>
+    <p><strong style="color:var(--text)">Дата:</strong> {{ order.created_at.strftime('%d.%m.%Y %H:%M') }}</p>
+    <p><strong style="color:var(--text)">Клиент:</strong> {{ order.client_name }}</p>
+    <p><strong style="color:var(--text)">Способ получения:</strong>
+      {{ 'Курьер' if order.delivery_type == 'courier' else 'Самовывоз' }}
+    </p>
+    {% if order.delivery_type == 'courier' %}
+      <p><strong style="color:var(--text)">Адрес:</strong> {{ order.address or '—' }}</p>
+      <p><strong style="color:var(--text)">Интервал:</strong> {{ order.delivery_interval or '—' }}</p>
+      <p><strong style="color:var(--text)">Курьер:</strong> {{ order.courier.full_name if order.courier else '—' }}</p>
+    {% else %}
+      <p><strong style="color:var(--text)">Салон:</strong> {{ order.salon.name if order.salon else '—' }}</p>
+    {% endif %}
+  </div>
+
+  <div class="card card-pad">
+    <h5>Состав заказа</h5>
+    <table style="width:100%">
+      <tbody>
+      {% for it in order.items %}
+        <tr>
+          <td style="padding:12px 0;border-top:1px solid var(--border)">
+            <span style="font-family:'Cormorant Garamond',serif;font-size:16px;letter-spacing:0.02em">{{ it.variant.product.name }}</span><br>
+            <span class="text-muted" style="font-size:11px;letter-spacing:0.06em">
+              {{ it.variant.packaging.name }} · {{ it.variant.size.name }}
+            </span>
+          </td>
+          <td style="padding:12px 0;border-top:1px solid var(--border);text-align:right;white-space:nowrap">
+            {{ it.quantity }} × {{ '%.2f'|format(it.unit_price) }} ₽<br>
+            <strong style="color:var(--gold);font-family:'Cormorant Garamond',serif;font-size:16px">{{ '%.2f'|format(it.unit_price * it.quantity) }} ₽</strong>
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    <div class="summary" style="margin-top:20px;margin-bottom:0">
+      <div class="summary-row"><span>Подытог</span><span>{{ '%.2f'|format(order.subtotal) }} ₽</span></div>
+      {% if order.discount_sum > 0 %}
+      <div class="summary-row discount"><span>Скидка</span><span>−{{ '%.2f'|format(order.discount_sum) }} ₽</span></div>
+      {% endif %}
+      <div class="summary-row"><span>Доставка</span><span>{{ '%.2f'|format(order.delivery_cost) }} ₽</span></div>
+      <div class="summary-total"><span>Итого</span><span>{{ '%.2f'|format(order.total) }} ₽</span></div>
+    </div>
+  </div>
+</div>
+
+{% if current_user.role in ['manager','admin'] and order.status in ['new','in_work','ready'] %}
+<div class="card card-pad" style="margin-bottom:16px">
+  <h5>Изменить статус</h5>
+  <form method="post" action="{{ url_for('orders.change_status', oid=order.id) }}" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+    <select name="status" style="max-width:280px">
+      {% if order.status == 'new' %}
+        <option value="in_work">В работе</option>
+        <option value="cancelled">Отменить</option>
+      {% elif order.status == 'in_work' %}
+        <option value="ready">Готов к выдаче</option>
+      {% elif order.status == 'ready' %}
+        <option value="completed">Выполнен</option>
+      {% endif %}
+    </select>
+    <button class="btn btn-primary">Применить</button>
+  </form>
+</div>
+{% endif %}
+
+{% if current_user.role in ['manager','admin'] %}
+<form method="post" action="{{ url_for('orders.delete', oid=order.id) }}"
+      onsubmit="return confirm('Удалить заказ?')">
+  <button class="btn btn-danger btn-sm">Удалить заказ</button>
+</form>
+{% endif %}
+{% endblock %}

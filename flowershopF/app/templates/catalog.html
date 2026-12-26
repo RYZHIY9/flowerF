@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block content %}
+
+{% if not q and not category and not sort %}
+<section class="hero">
+  <div class="hero-label">— Свежая коллекция —</div>
+  <h1>Цветы, которые<br><em>говорят за вас</em></h1>
+  <p>Авторские букеты и комнатные растения. Доставка курьером или самовывоз из салона.</p>
+</section>
+{% endif %}
+
+{% if current_user.is_authenticated %}
+<form method="get" class="form-row">
+  <div>
+    <label>Поиск</label>
+    <input name="q" value="{{ q }}" placeholder="Название...">
+  </div>
+  <div>
+    <label>Категория</label>
+    <select name="category">
+      <option value="">Все</option>
+      {% for c in categories %}
+        <option value="{{ c.id }}" {{ 'selected' if category == c.id|string }}>{{ c.name }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div>
+    <label>Сортировка</label>
+    <select name="sort">
+      <option value="">По умолчанию</option>
+      <option value="name" {{ 'selected' if sort=='name' }}>По имени</option>
+      <option value="price_asc" {{ 'selected' if sort=='price_asc' }}>Цена ↑</option>
+      <option value="price_desc" {{ 'selected' if sort=='price_desc' }}>Цена ↓</option>
+    </select>
+  </div>
+  <div><button class="btn btn-primary" style="width:100%">Найти</button></div>
+</form>
+{% else %}
+<div class="alert alert-success">Войдите, чтобы использовать поиск, фильтрацию и сортировку.</div>
+{% endif %}
+
+<div class="section-title">
+  <h3 style="margin:0">Каталог</h3>
+</div>
+
+<div class="product-grid">
+{% for p in products %}
+  <a href="{{ url_for('catalog.product', pid=p.id) }}" class="product-card">
+    <div class="product-image">
+      {% if p.images %}
+        <img src="{{ p.images[0].url }}" alt="{{ p.name }}">
+      {% else %}
+        ✦
+      {% endif %}
+    </div>
+    <div class="product-body">
+      <div class="product-category">{{ p.category.name if p.category else 'Букет' }}</div>
+      <h3 class="product-name">{{ p.name }}</h3>
+      <div class="product-footer">
+        <span class="product-price">{{ '%.0f'|format(p.price) }} ₽</span>
+        <span class="btn btn-outline btn-sm">Подробнее</span>
+      </div>
+    </div>
+  </a>
+{% else %}
+  <div class="empty-state" style="grid-column:1/-1">
+    <div class="icon">✦</div>
+    <h3>Пока пусто</h3>
+    <p>Загляните позже — скоро привезём свежие букеты</p>
+  </div>
+{% endfor %}
+</div>
+{% endblock %}

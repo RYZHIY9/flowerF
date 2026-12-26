@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block content %}
+<a href="{{ url_for('catalog.index') }}" class="btn btn-ghost btn-sm" style="margin-bottom:24px">← В каталог</a>
+
+<div class="product-detail">
+  <div class="product-gallery">
+    {% for img in product.images %}
+      <img src="{{ img.url }}" alt="{{ product.name }}">
+    {% else %}
+      <div class="placeholder">✦</div>
+    {% endfor %}
+  </div>
+
+  <div class="product-info">
+    <h2>{{ product.name }}</h2>
+    <div class="meta">
+      <p>{{ product.description }}</p>
+      {% if product.composition %}<p><strong>Состав:</strong> {{ product.composition }}</p>{% endif %}
+      {% if product.production %}<p><strong>Производство:</strong> {{ product.production }}</p>{% endif %}
+      <p><strong>Категория:</strong> {{ product.category.name if product.category }}
+         {% if product.subcategory %} / {{ product.subcategory.name }}{% endif %}</p>
+    </div>
+
+    {% if current_user.is_authenticated and current_user.role in ['user','manager','admin'] %}
+      <h5>Доступные варианты</h5>
+      {% for v in product.variants %}
+        <div class="variant">
+          <div class="variant-info">
+            <strong>{{ v.packaging.name }} · {{ v.size.name }}</strong>
+            <div style="margin-top:8px">
+              <span class="product-price" style="font-size:19px">{{ '%.0f'|format(v.effective_price()) }} ₽</span>
+              <span class="badge badge-{{ 'success' if v.stock > 0 else 'danger' }}" style="margin-left:12px">
+                {{ 'В наличии: ' + v.stock|string if v.stock > 0 else 'Нет в наличии' }}
+              </span>
+            </div>
+          </div>
+          {% if v.stock > 0 %}
+          <form method="post" action="{{ url_for('cart.add') }}" class="variant-form">
+            <input type="hidden" name="variant_id" value="{{ v.id }}">
+            <input type="number" name="qty" min="1" max="{{ v.stock }}" value="1">
+            <button class="btn btn-primary btn-sm">В корзину</button>
+          </form>
+          {% endif %}
+        </div>
+      {% endfor %}
+    {% elif not current_user.is_authenticated %}
+      <div class="alert alert-success">Войдите, чтобы добавить товар в корзину.</div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

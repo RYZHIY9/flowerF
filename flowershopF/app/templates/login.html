@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="login-wrapper">
+  <div class="login-card">
+    <div class="login-mark">✦</div>
+    <h2>Добро пожаловать</h2>
+    <p>Вход в систему</p>
+    <form method="post">
+      <label>Логин</label>
+      <input name="login" required autofocus placeholder="Введите логин">
+      <button class="btn btn-primary btn-block">Войти</button>
+    </form>
+    <div class="login-hint">
+      Тестовые логины:<br>
+      <code>admin</code> · <code>manager</code> · <code>courier</code><br>
+      <code>client1</code> · <code>client2</code>
+    </div>
+  </div>
+</div>
+{% endblock %}

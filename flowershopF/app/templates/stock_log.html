@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block content %}
+<a href="{{ url_for('admin.stock') }}" class="btn btn-ghost btn-sm" style="margin-bottom:24px">← К остаткам</a>
+<h2 style="margin-bottom:32px">Журнал операций</h2>
+
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr><th>Дата</th><th>Пользователь</th><th>Товарная позиция</th><th>Изменение</th><th>Причина</th></tr>
+    </thead>
+    <tbody>
+    {% for l in logs %}
+      <tr>
+        <td>{{ l.created_at.strftime('%d.%m.%Y %H:%M') }}</td>
+        <td><code>{{ l.user.login if l.user else '—' }}</code></td>
+        <td style="font-family:'Cormorant Garamond',serif;font-size:16px;letter-spacing:0.02em">
+          {{ l.variant.product.name }}<br>
+          <span class="text-muted" style="font-size:11px;letter-spacing:0.06em;font-family:'Inter',sans-serif">
+            {{ l.variant.packaging.name }} · {{ l.variant.size.name }}
+          </span>
+        </td>
+        <td>
+          <span class="badge badge-{{ 'success' if l.change > 0 else 'danger' }}">
+            {{ '%+d'|format(l.change) }}
+          </span>
+        </td>
+        <td>{{ l.reason }}</td>
+      </tr>
+    {% else %}
+      <tr><td colspan="5" class="text-muted" style="text-align:center;padding:48px;letter-spacing:0.1em;text-transform:uppercase;font-size:11px">Записей нет</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

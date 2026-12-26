@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="section-title">
+  <h2 style="margin:0">Заказы</h2>
+  {% if current_user.role in ['manager','admin'] %}
+    <a class="btn btn-outline btn-sm"
+       href="{{ url_for('orders.export', status=status_filter, date=date_filter, client=client_filter) }}">
+      ⬇ Экспорт CSV
+    </a>
+  {% endif %}
+</div>
+
+<form method="get" class="form-row">
+  <div>
+    <label>Статус</label>
+    <select name="status">
+      <option value="">Все статусы</option>
+      {% for s in STATUSES %}
+        <option value="{{ s }}" {{ 'selected' if status_filter == s }}>{{ STATUS_LABELS[s] }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div>
+    <label>Дата</label>
+    <input type="date" name="date" value="{{ date_filter }}">
+  </div>
+  {% if current_user.role in ['manager','admin'] %}
+  <div>
+    <label>Клиент</label>
+    <input name="client" value="{{ client_filter }}" placeholder="ФИО...">
+  </div>
+  {% endif %}
+  <div><button class="btn btn-primary" style="width:100%">Применить</button></div>
+</form>
+
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr><th>№</th><th>Дата</th><th>Клиент</th><th>Статус</th><th>Сумма</th><th></th></tr>
+    </thead>
+    <tbody>
+    {% for o in orders %}
+      <tr>
+        <td><code>{{ o.number }}</code></td>
+        <td>{{ o.created_at.strftime('%d.%m.%Y %H:%M') }}</td>
+        <td style="font-family:'Cormorant Garamond',serif;font-size:16px;letter-spacing:0.02em">{{ o.client_name }}</td>
+        <td><span class="badge badge-{{ o.status }}">{{ STATUS_LABELS[o.status] }}</span></td>
+        <td style="color:var(--gold);font-family:'Cormorant Garamond',serif;font-size:17px"><strong>{{ '%.2f'|format(o.total) }} ₽</strong></td>
+        <td><a href="{{ url_for('orders.detail', oid=o.id) }}" class="btn btn-outline btn-sm">Открыть</a></td>
+      </tr>
+    {% else %}
+      <tr><td colspan="6">
+        <div class="empty-state" style="padding:48px 0">
+          <div class="icon">✦</div>
+          <h3>Заказов нет</h3>
+          <p>Попробуйте изменить фильтры</p>
+        </div>
+      </td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
